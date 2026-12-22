@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.local/
+results/*/trials.jsonl
+!results/pilot/trials.jsonl
+results/ledger.sqlite*
+Safety-Conditioned-Refusal-in-AI-Agents.zip
+results/*/*.tmp
+results/plan.csv
+*.gguf

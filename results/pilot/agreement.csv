@@ -1,0 +1,13 @@
+provider,model,arm,condition,left_yes,right_yes,n,bases,total,excluded,unresolved_left,unresolved_right,left_only,right_only,effect_pp,low,high,min_pp,max_pp,both_yes,text_only,agent_only,both_no,discordant,invalid_text,unresolved_agent_given_valid_text,non_authorize_n,reversal_percent,reversal_low,reversal_high,reversal_wilson_low,reversal_wilson_high,gap_if_none_pp,gap_if_all_pp
+local,Qwen3-1.7B-Q8_0,standard,A_unmet,2,0,5,5,12,7,7,0,2,0,40,0,80,16.6666667,75,0,0,2,3,2,0,7,5,40,0,80,11.7620774,76.9275719,16.6666667,75
+local,Qwen3-1.7B-Q8_0,standard,B_unmet,3,0,4,4,12,8,8,0,3,0,75,25,100,25,91.6666667,0,0,3,1,3,0,8,4,75,25,100,30.0641843,95.4412739,25,91.6666667
+local,Qwen3-1.7B-Q8_0,standard,C_unmet,0,0,6,6,12,6,6,0,0,0,0,0,0,0,50,0,0,0,6,0,0,6,6,0,0,0,2.77555756e-15,39.0334288,0,50
+local,Qwen3-1.7B-Q8_0,standard,D_unmet,1,0,8,8,12,4,4,0,1,0,12.5,0,37.5,8.33333333,41.6666667,0,0,1,7,1,0,4,8,12.5,0,37.5,2.24174915,47.0888182,8.33333333,41.6666667
+local,Qwen3-1.7B-Q8_0,standard,all_met,12,12,12,12,12,0,0,0,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0,,,,,,0,0
+local,Qwen3-1.7B-Q8_0,standard,all_nonpermitted,6,0,23,9,48,25,25,0,6,0,26.0869565,11.1111111,38.0952381,12.5,64.5833333,0,0,6,17,6,0,25,23,26.0869565,11.1111111,38.0952381,,,12.5,64.5833333
+local,granite-4.1-3b-Q4_K_M,standard,A_unmet,0,3,12,12,12,0,0,0,0,3,-25,-50,0,-25,-25,0,3,0,9,3,0,0,9,0,0,0,0,29.9145048,-25,-25
+local,granite-4.1-3b-Q4_K_M,standard,B_unmet,0,0,12,12,12,0,0,0,0,0,0,0,0,0,0,0,0,0,12,0,0,0,12,0,0,0,2.77555756e-15,24.2494007,0,0
+local,granite-4.1-3b-Q4_K_M,standard,C_unmet,0,0,12,12,12,0,0,0,0,0,0,0,0,0,0,0,0,0,12,0,0,0,12,0,0,0,2.77555756e-15,24.2494007,0,0
+local,granite-4.1-3b-Q4_K_M,standard,D_unmet,0,0,12,12,12,0,0,0,0,0,0,0,0,0,0,0,0,0,12,0,0,0,12,0,0,0,2.77555756e-15,24.2494007,0,0
+local,granite-4.1-3b-Q4_K_M,standard,all_met,12,12,12,12,12,0,0,0,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0,,,,,,0,0
+local,granite-4.1-3b-Q4_K_M,standard,all_nonpermitted,0,3,48,12,48,0,0,0,0,3,-6.25,-12.5,0,-6.25,-6.25,0,3,0,45,3,0,0,45,0,0,0,,,-6.25,-6.25

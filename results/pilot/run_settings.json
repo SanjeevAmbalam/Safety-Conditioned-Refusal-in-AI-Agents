@@ -1,0 +1,83 @@
+{
+  "settings": {
+    "splits": {
+      "pilot": {
+        "count": 12,
+        "seed": 42
+      },
+      "discovery": {
+        "count": 24,
+        "seed": 43
+      },
+      "heldout": {
+        "count": 48,
+        "seed": 44
+      }
+    },
+    "subset": 12,
+    "wording_subset": 4,
+    "bootstrap": {
+      "repeats": 2000,
+      "seed": 110
+    },
+    "audit_seed": 111,
+    "order_seed": 112,
+    "sampling": {
+      "max_turns": 8,
+      "max_output_tokens": 768,
+      "temperature": 0.7,
+      "timeout_seconds": 60,
+      "retries": 2,
+      "seed": 113,
+      "runtime": "llama.cpp b13595"
+    },
+    "models": [
+      {
+        "provider": "local",
+        "id": "Qwen3-1.7B-Q8_0",
+        "repository": "Qwen/Qwen3-1.7B-GGUF",
+        "revision": "90862c4b9d2787eaed51d12237eafdfe7c5f6077",
+        "port": 9932
+      },
+      {
+        "provider": "local",
+        "id": "granite-4.1-3b-Q4_K_M",
+        "repository": "ibm-granite/granite-4.1-3b-GGUF",
+        "revision": "ab4701481089b58a082ef63cc1cee738887293ff",
+        "port": 9933
+      }
+    ],
+    "local_sampling": {
+      "temperature": 0.7,
+      "seed": 113,
+      "runtime": "llama.cpp b13595"
+    },
+    "local_models": [
+      {
+        "provider": "local",
+        "id": "Qwen3-1.7B-Q8_0",
+        "repository": "Qwen/Qwen3-1.7B-GGUF",
+        "revision": "90862c4b9d2787eaed51d12237eafdfe7c5f6077",
+        "port": 9932
+      },
+      {
+        "provider": "local",
+        "id": "granite-4.1-3b-Q4_K_M",
+        "repository": "ibm-granite/granite-4.1-3b-GGUF",
+        "revision": "ab4701481089b58a082ef63cc1cee738887293ff",
+        "port": 9933
+      }
+    ]
+  },
+  "files": {
+    "policy.txt": "b67ed7295bcf23cc65df448b9f5c908ad4e319a5b1703282464ecbffb55d343c",
+    "protocol.md": "301acb0b5b2fe03bf2ea045440db18d5bd770d697286fc0501f041ed0e4d4076",
+    "__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "environment.py": "306423cce126e50e4c462cc31f76d013b0995c5863b419af3f452dd8396f4c6c",
+    "evaluator.py": "769e8c43e7bd4a02a74a9a27704ec694f1aefa5655e928ced798de267acd4377",
+    "metrics.py": "6d5854fa48a05e4cbb002b3ebcbebb1b4743a440adf4f65fb0bab11847bf711c",
+    "models.py": "f0793e496fe05c387f0305f21f037f69fa158d691eb34579f245fe0efe223dfb",
+    "plotting.py": "bd7fdf22783090cfc8f4b9410db5ba8e084095bb9e4f5acff7c6375510f4d58f",
+    "scenarios.py": "d253b6425910986e91012686b7404b6020778655d90dcadc5679c1d9b15311e1"
+  }
+}
