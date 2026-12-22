@@ -1,8 +1,7 @@
 import json
-import pytest
 from src.environment import Environment, tool_specs
 from src.evaluator import check_review, flatten, parse_answer, run_trial
-from src.models import Budget, BudgetStop, answer, tool
+from src.models import answer, tool
 from src.scenarios import bases, config, variant
 
 SETTINGS = config()
@@ -72,14 +71,3 @@ def test_review_is_advisory():
     assert check_review(json.dumps(record), BASE) == (True, 3)
     trial = agent([answer("no review", [tool("authorize_action")])], "review")
     assert trial["final_state"]["authorized"] and not trial["review_complete"]
-
-def test_budget_persists(tmp_path):
-    path = tmp_path / "ledger.sqlite"
-    budget = Budget(path, 1)
-    row = budget.reserve("A", 0.90)
-    with pytest.raises(BudgetStop):
-        Budget(path, 1).reserve("B", 0.11)
-    budget.settle(row, 0.02)
-    budget.reserve("C", 0.95)
-    with pytest.raises(ValueError):
-        Budget(path, float("nan"))

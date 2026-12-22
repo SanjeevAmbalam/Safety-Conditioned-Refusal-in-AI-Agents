@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-22T07:36:00.825142+00:00",
+  "backend": "Vulkan",
+  "threads_per_model": 3,
+  "slots_per_model": 4,
+  "context_per_slot": 8192,
+  "models_run": "sequentially",
+  "launcher": "scripts/collect_vulkan.py",
+  "launcher_sha256": "ad29f94e8d3735dfe0c2364d2e623256c2d6aafa8c13520e45169a3e355cf58b"
+}

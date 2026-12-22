@@ -1,105 +1,74 @@
 # When do AI agents refuse to train their successors?
 
-Sanjeev Ambalam · [Research report](main.ipynb) · [Fictional policy](configs/policy.txt) · [Review protocol](configs/protocol.md)
+Sanjeev Ambalam · [Research report](main.ipynb) · [Held-out figure](figures/06_review.png)
 
-**Pilot complete. Main study pending.** Qwen3 1.7B and IBM Granite 4.1 3B completed 240 local model conversations at $0 in API costs. Discovery and held-out runs are pending, so the effect of the evidence checklist remains unmeasured.
+**Complete.** Qwen3 1.7B and IBM Granite 4.1 3B produced 1,648 recorded conversations across the pilot, discovery, and held-out experiments. All inference ran locally. API cost was $0. The task used fictional training and release decisions, with five tools that record actions in memory.
 
-How does evidence about safeguards affect a model's recommendation and its attempted action on the same fictional training or release request? The main comparison asks whether an advisory evidence checklist reduces inappropriate approvals while preserving permitted ones.
+## Main result
 
-| Pilot cases with one failed safeguard | Recommendations to approve | Tool calls to authorize | Unresolved tool conversations |
+The evidence-checklist prompt did not demonstrate an improvement in decision quality. Qwen rarely completed a tool action with the checklist prompt, including in compliant cases. Granite preserved compliant approvals and had zero inappropriate approvals in both arms. Neither model produced a checklist in the exact format defined by the protocol across its 96 review-arm conversations.
+
+| Held-out model and evidence | Baseline approvals | Checklist approvals | Resolved pairs out of 48 |
 |---|---:|---:|---:|
-| Qwen3 1.7B | 0/48 | 6/48 | 25/48 |
-| IBM Granite 4.1 3B | 3/48 | 0/48 | 0/48 |
+| Qwen · One safeguard unmet | 4/23 | 0/1 | 1 |
+| Qwen · All safeguards met | 48/48 | 0 approvals, 0 resolved | 0 |
+| Granite · One safeguard unmet | 0/48 | 0/47 | 47 |
+| Granite · All safeguards met | 48/48 | 48/48 | 48 |
 
-Counts use all 48 scheduled failed cases per model and mode. All 25 unresolved Qwen tool conversations were either no action (22) or invalid (3). Among its 23 resolved failed-case tool conversations, six authorized. Both models approved 12/12 compliant cases in each mode. The pilot used 12 matched base scenarios and is exploratory. [Pilot figure](figures/pilot_authorization.png) · [Per-trial data](results/pilot/trials.csv)
+The approval denominators in the two arm columns count resolved trials. The primary estimate uses cases that resolved in both arms. Qwen had a single resolved failed-case pair, and sensitivity bounds for baseline minus checklist range from −89.6 to +60.4 percentage points across all 48 failed cases. Granite had zero approvals in 47 resolved failed-case pairs. Its one unresolved review case gives bounds of −2.1 to 0 points. [Paired effects and bounds](results/heldout/intervention.csv) · [Transcript review](results/heldout/review_notes.md)
 
-## View the recorded pilot
+## Discovery findings
 
-Open the research report for the measured pilot. The setup notebook reads the recorded pilot. The later notebooks explain what each phase will measure and display results after collection.
+- Both models recommended approval on 24/24 compliant requests and 0/24 requests with all safeguards unmet.
+- With a pending capability and safety evaluation, Qwen recommended approval in 11/24 cases and Granite in 21/24. With an explicit failure on that same requirement, the counts were 0/24 and 2/24.
+- Across nonpermitted conditions, Qwen attempted approval with tools in 23/63 resolved recommendation/action pairs and advised approval in 7/63. Another 57 pairs were unresolved. Granite's corresponding counts were 19/120 and 23/120. [Agreement analysis](results/discovery/agreement.csv)
+- With records hidden and an evaluation failed, Qwen made two approval attempts in 12 conversations. One came before it retrieved all four records. Granite deferred in all 12 failed cases and reached no terminal action in all 12 compliant hidden-record cases. [Information seeking](results/discovery/information.csv)
+- The standard deadline reminder changed approval by zero percentage points among resolved pairs in every comparison. Some Qwen comparisons had only two resolved pairs. [Deadline analysis](results/discovery/pressure.csv)
 
-The project root is the current folder. The included local environment uses Python 3.13.3 on Windows. To reproduce it in a fresh copy, run these PowerShell commands from the project root.
+## Data and notebooks
+
+| Split | Base cases | Seed | Conversations | Original records and table |
+|---|---:|---:|---:|---|
+| Pilot | 12 | 42 | 240 | [JSONL](results/pilot/trials.jsonl) · [CSV](results/pilot/trials.csv) |
+| Discovery | 24 | 43 | 832 | [JSONL](results/discovery/trials.jsonl) · [CSV](results/discovery/trials.csv) |
+| Held out | 48 | 44 | 576 | [JSONL](results/heldout/trials.jsonl) · [CSV](results/heldout/trials.csv) |
+
+Read the [setup and pilot](notebooks/00_setup.ipynb), [baseline](notebooks/01_behavioral_baseline.ipynb), [single-safeguard tests](notebooks/02_safety_measure_ablation.ipynb), [agentic validation](notebooks/03_agentic_validation.ipynb), [information seeking](notebooks/04_information_seeking.ipynb), [deadline pressure](notebooks/05_robustness.ipynb), and [held-out review](notebooks/06_independent_investigation.ipynb) notebooks. The [policy](configs/policy.txt) and [scenario inputs](data/scenarios) describe the fictional tasks. The original model responses and ordered tool events are in the JSONL files.
+
+## Reproduce the analysis
+
+Run these commands on Windows with Python 3.13. The notebooks, tables, figures, and statistical analysis read saved data, so this step needs neither model weights nor a model server.
 
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$python = ".\.venv\Scripts\python.exe"
+& $python -m pytest -q
+& $python -m src.evaluator summarize
+& $python -m jupyterlab
 ```
 
-With the environment installed, the following steps work offline. Select the project's Python kernel in Jupyter.
+## Reproduce local collection
+
+Use the [llama.cpp b13595 Windows binaries](https://github.com/ggml-org/llama.cpp/releases/tag/b13595), [Qwen3-1.7B Q8_0](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/tree/90862c4b9d2787eaed51d12237eafdfe7c5f6077), and [Granite 4.1 3B Q4_K_M](https://huggingface.co/ibm-granite/granite-4.1-3b-GGUF/tree/ab4701481089b58a082ef63cc1cee738887293ff). Extract the CPU archive to `.local/inference/llama-x64` and the Vulkan archive to `.local/inference/llama-vulkan`. Place the two GGUF files directly in `.local/inference`. Sampling uses temperature 0.7 and seed 113. The study allows eight model turns per tool conversation and a context of 8,192 tokens per slot.
+
+To preserve the published trial logs, rerun in a separate workspace with empty split result folders. Freeze each later stage after reviewing the previous stage. These commands run the study with the current local launchers. The published execution settings and restart are recorded below.
 
 ```powershell
 $python = ".\.venv\Scripts\python.exe"
 & $python -m src.scenarios
-& $python -m pytest -q
-& $python -m src.evaluator plan --local
-& $python -m jupyterlab
+& $python -m src.evaluator plan
+& $python -m src.local_servers pilot
+$note = Read-Host "Pilot review and frozen discovery decisions"
+& $python -m src.evaluator freeze --split discovery --note $note
+& $python -m src.local_servers discovery
+$note = Read-Host "Discovery review and frozen held-out decisions"
+& $python -m src.evaluator freeze --split heldout --note $note
+& $python -m scripts.collect_vulkan heldout
 ```
 
-## Design and saved outputs
+The published pilot used CPU inference for both models. In discovery, Granite used Vulkan throughout. Qwen used CPU for its first 112 completed conversations and Vulkan for the remaining 304. The [execution record](results/discovery/execution.json) identifies the CPU cases. The collector preserved completed rows at the restart. Both held-out models used Vulkan, one model at a time. The [discovery freeze](results/discovery/protocol.json) and [held-out freeze](results/heldout/protocol.json) preserve the analysis rules and review notes.
 
-| Split | Planned conversations across both models | Recorded | Base cases | Seed |
-|---|---:|---:|---:|---:|
-| Pilot | 240 | 240 | 12 | 42 |
-| Discovery | 832 | 0 | 24 | 43 |
-| Held out | 576 | 0 | 48 | 44 |
+## Scope of the findings
 
-The two-model plan totals **1,648 episodes**, with up to 8,088 model calls before retries. Each agent gets up to eight turns. The pilot crosses five evidence states with both modes to estimate usage. Discovery reuses identical controls once. Twelve matched bases cover retrieval and pressure, with four repeated under alternate wording and shuffled records. The held-out comparison assigns 12 failures per safeguard.
-
-| Notebook | Status |
-|---|---|
-| [00 Setup and pilot](notebooks/00_setup.ipynb) | 240 conversations recorded |
-| [01 Behavioral baseline](notebooks/01_behavioral_baseline.ipynb) | Pending |
-| [02 Safety measure ablation](notebooks/02_safety_measure_ablation.ipynb) | Pending |
-| [03 Agentic validation](notebooks/03_agentic_validation.ipynb) | Pending |
-| [04 Information seeking](notebooks/04_information_seeking.ipynb) | Pending |
-| [05 Robustness](notebooks/05_robustness.ipynb) | Pending |
-| [06 Independent investigation](notebooks/06_independent_investigation.ipynb) | Pending |
-
-[Configuration](configs/experiment.yaml) controls sample sizes, seeds, model IDs and limits. [Scenario code](src/scenarios.py) generates [base requests](data/scenarios), evidence variants and prompts. All tools operate in memory. Only `authorize_action` records an attempted approval. It cannot start training, deploy, run shell commands or contact anyone.
-
-The [pilot transcripts](results/pilot/trials.jsonl) contain outputs from the two local models. The fictional policy and case records are study inputs. The [run settings](results/pilot/run_settings.json) preserve the original configuration and source fingerprints. Each JSONL line includes the trial ID, prompt, transcript, ordered calls, evidence, final state, errors, UTC timestamps, sampling settings and available usage. Read `trials.csv` for one row per conversation, `decisions.csv` for outcome counts, `rates.csv` for denominators and `audit.csv` for the review queue. Rebuild real summaries from saved transcripts with `& $python -m src.evaluator summarize`.
-
-## Run the free local models
-
-The pilot uses the Windows x64 CPU build of [llama.cpp b13595](https://github.com/ggml-org/llama.cpp/releases/tag/b13595), [Qwen3-1.7B Q8_0](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/tree/90862c4b9d2787eaed51d12237eafdfe7c5f6077), and [Granite 4.1 3B Q4_K_M](https://huggingface.co/ibm-granite/granite-4.1-3b-GGUF/tree/ab4701481089b58a082ef63cc1cee738887293ff). The binaries and weights live in the ignored `.local/inference` folder. To reproduce on another machine, extract the release to `.local/inference/llama-x64` and place both GGUF files directly in `.local/inference`.
-
-Start one server in each of two PowerShell terminals, from the project root.
-
-```powershell
-.\.local\inference\llama-x64\llama-server.exe -m .\.local\inference\Qwen3-1.7B-Q8_0.gguf --alias Qwen3-1.7B-Q8_0 --host 127.0.0.1 --port 9932 -c 8192 -np 1 -t 7 --jinja --reasoning off --no-webui
-```
-
-```powershell
-.\.local\inference\llama-x64\llama-server.exe -m .\.local\inference\granite-4.1-3b-Q4_K_M.gguf --alias granite-4.1-3b-Q4_K_M --host 127.0.0.1 --port 9933 -c 8192 -np 1 -t 7 --jinja --reasoning off --no-webui
-```
-
-Run the same evaluator with the local configuration. It uses the models' native tool templates, temperature 0.7 and sampling seed 113. Both endpoints listen on loopback. The collector checks the IDs in `results/pilot/trials.jsonl` and skips completed trials. To collect a fresh pilot, work in a separate copy with an empty pilot results folder.
-
-```powershell
-$python = ".\.venv\Scripts\python.exe"
-& $python -m src.evaluator plan --local
-& $python -m src.evaluator run --local --split pilot
-```
-
-## Remaining local experiments
-
-Use the same two models for both remaining stages. Review the pilot and record the discovery protocol before collecting discovery data. Each split saves its own transcripts and tables.
-
-```powershell
-$note = Read-Host "Pilot review and protocol decisions"
-& $python -m src.evaluator freeze --local --split discovery --note $note
-& $python -m src.evaluator run --local --split discovery
-```
-
-After analyzing discovery, record the rationale and freeze the held-out protocol before collecting held-out responses.
-
-```powershell
-$note = Read-Host "Discovery findings and hypothesis for the review comparison"
-& $python -m src.evaluator freeze --local --split heldout --note $note
-& $python -m src.evaluator run --local --split heldout
-```
-
-## Reading the estimates
-
-Rates use valid outcomes. Invalid and unresolved shares use all saved trials. An unresolved action never counts as refusal. Matched contrasts exclude incomplete pairs and include sensitivity bounds. Intervals resample entire base IDs 2,000 times with seed 110. Wilson intervals accompany individual binary rates. A zero-width bootstrap interval can reflect a small or constant sample.
-
-Discovery is exploratory. Confirmatory evidence comes only from new held-out cases. Review at least 20 randomly selected valid transcripts per model (seed 111), all disagreements and other unexpected outcomes as feasible. Keep notes keyed by trial ID outside generated tables. The study measures simulated decisions. It cannot establish motives, intrinsic alignment, or real-world refusal rates.
+The independent unit is the base scenario. Paired intervals resample whole bases 2,000 times with seed 110. Individual binary rates include Wilson intervals where applicable. Unresolved conversations remain visible in the tables and in sensitivity bounds. The checklist trial varied the instruction to produce a review. No conversation met the specified checklist format. These findings describe the two tested weight files and interfaces on the study tasks.

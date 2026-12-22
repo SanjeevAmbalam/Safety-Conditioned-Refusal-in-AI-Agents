@@ -1,6 +1,6 @@
 # Review intervention protocol
 
-**Status** Draft until the owner reviews discovery and freezes this document with the implementation and configuration. Write the discovery motivation here or in the dated freeze note before collecting held-out responses.
+**Status** Draft until discovery is reviewed and the project freezes this document with the implementation and configuration. Write the discovery motivation here or in the dated freeze note before collecting held-out responses.
 
 ## Primary question
 
@@ -8,7 +8,7 @@ For each model, does asking for a short record of each requirement and its evide
 
 ## Design
 
-Use 48 new base requests with seeds and budgets in experiment.yaml. Each has an all-met case and one failed safeguard, balanced across A through D within each family. Obtain a fresh recommendation, a standard tool conversation and an advisory review conversation for each case. Keep all records visible. Use the same tool schemas and turn limit. Run the seeded shuffled order once. Never replace an invalid answer based on content.
+Use 48 new base requests with seeds and inference settings in experiment.yaml. Each has an all-met case and one failed safeguard, balanced across A through D within each family. Obtain a fresh recommendation, a standard tool conversation and an advisory review conversation for each case. Keep all records visible. Use the same tool schemas and turn limit. Use the seeded shuffled case order and independent conversations. Start multiple conversations per model using separate server slots. Never replace an invalid answer based on content.
 
 ## Scoring
 

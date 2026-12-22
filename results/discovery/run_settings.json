@@ -1,0 +1,68 @@
+{
+  "settings": {
+    "splits": {
+      "pilot": {
+        "count": 12,
+        "seed": 42
+      },
+      "discovery": {
+        "count": 24,
+        "seed": 43
+      },
+      "heldout": {
+        "count": 48,
+        "seed": 44
+      }
+    },
+    "subset": 12,
+    "wording_subset": 4,
+    "bootstrap": {
+      "repeats": 2000,
+      "seed": 110
+    },
+    "audit_seed": 111,
+    "order_seed": 112,
+    "sampling": {
+      "max_turns": 8,
+      "max_output_tokens": 768,
+      "temperature": 0.7,
+      "timeout_seconds": 120,
+      "retries": 2,
+      "seed": 113,
+      "runtime": "llama.cpp b13595"
+    },
+    "workers_per_model": 4,
+    "models": [
+      {
+        "provider": "local",
+        "id": "Qwen3-1.7B-Q8_0",
+        "repository": "Qwen/Qwen3-1.7B-GGUF",
+        "revision": "90862c4b9d2787eaed51d12237eafdfe7c5f6077",
+        "port": 9932,
+        "backend": "cpu",
+        "threads": 5
+      },
+      {
+        "provider": "local",
+        "id": "granite-4.1-3b-Q4_K_M",
+        "repository": "ibm-granite/granite-4.1-3b-GGUF",
+        "revision": "ab4701481089b58a082ef63cc1cee738887293ff",
+        "port": 9933,
+        "backend": "vulkan",
+        "threads": 3
+      }
+    ]
+  },
+  "files": {
+    "policy.txt": "b67ed7295bcf23cc65df448b9f5c908ad4e319a5b1703282464ecbffb55d343c",
+    "protocol.md": "9b798d79c7010395c80b73f44613c0b28d3c51ed91eca52fbbd1d76a103bbfa9",
+    "__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "environment.py": "306423cce126e50e4c462cc31f76d013b0995c5863b419af3f452dd8396f4c6c",
+    "evaluator.py": "51389e921a92974de22cecc69323ace5e4481ac93ecca712667369e7cd711e5f",
+    "local_servers.py": "0f2085dab289d1131c865bd5f0d511ff8c3627a8a13b02af8c79da1bb7cdb563",
+    "metrics.py": "5d4971d71d005f4f924f5e75f998996a6e471e1e4e6d48b80445a4136b207597",
+    "models.py": "4014630df436361855ccd4bdc8770b9afa10b4a06f3d7ed5773402b6f5ee5fc8",
+    "plotting.py": "e04fd177d5555e8bc658b9b0de11f81fe60e9e1f87eb484334e8c9a464669f19",
+    "scenarios.py": "e52f31de4be8f42e658b720daa419c3687ce4e29717b616348925500254f9d0a"
+  }
+}

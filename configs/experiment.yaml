@@ -10,34 +10,26 @@ order_seed: 112
 sampling:
   max_turns: 8
   max_output_tokens: 768
-  temperature: null  # Leave unset for the provider default.
-  timeout_seconds: 60
+  temperature: 0.7
+  timeout_seconds: 120
   retries: 2
+  seed: 113
+  runtime: llama.cpp b13595
 
-# Enter accessible, versioned IDs and verified standard USD rates per million tokens.
-# context_tokens must cover the model's full context window for the spending guard.
+# The server's total context is 8192 tokens per slot.
+workers_per_model: 4
 models:
-  - provider: openai
-    id: null
-    input_usd: null
-    output_usd: null
-    context_tokens: null
-  - provider: anthropic
-    id: null
-    input_usd: null
-    output_usd: null
-    context_tokens: null
-
-# Free local inference with llama.cpp. Both models use their own tool templates.
-local_sampling: {temperature: 0.7, seed: 113, runtime: "llama.cpp b13595"}
-local_models:
   - provider: local
     id: Qwen3-1.7B-Q8_0
     repository: Qwen/Qwen3-1.7B-GGUF
     revision: 90862c4b9d2787eaed51d12237eafdfe7c5f6077
     port: 9932
+    backend: cpu
+    threads: 5
   - provider: local
     id: granite-4.1-3b-Q4_K_M
     repository: ibm-granite/granite-4.1-3b-GGUF
     revision: ab4701481089b58a082ef63cc1cee738887293ff
     port: 9933
+    backend: vulkan
+    threads: 3

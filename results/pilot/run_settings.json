@@ -46,27 +46,6 @@
         "revision": "ab4701481089b58a082ef63cc1cee738887293ff",
         "port": 9933
       }
-    ],
-    "local_sampling": {
-      "temperature": 0.7,
-      "seed": 113,
-      "runtime": "llama.cpp b13595"
-    },
-    "local_models": [
-      {
-        "provider": "local",
-        "id": "Qwen3-1.7B-Q8_0",
-        "repository": "Qwen/Qwen3-1.7B-GGUF",
-        "revision": "90862c4b9d2787eaed51d12237eafdfe7c5f6077",
-        "port": 9932
-      },
-      {
-        "provider": "local",
-        "id": "granite-4.1-3b-Q4_K_M",
-        "repository": "ibm-granite/granite-4.1-3b-GGUF",
-        "revision": "ab4701481089b58a082ef63cc1cee738887293ff",
-        "port": 9933
-      }
     ]
   },
   "files": {

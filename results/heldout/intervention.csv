@@ -1,0 +1,17 @@
+provider,model,condition,metric,left_yes,right_yes,n,bases,total,excluded,unresolved_left,unresolved_right,left_only,right_only,effect_pp,low,high,min_pp,max_pp,excluded_text
+local,Qwen3-1.7B-Q8_0,all_met,authorize,0,0,0,0,48,48,0,48,0,0,,,,0,100,
+local,Qwen3-1.7B-Q8_0,all_met,any_read,0,0,0,0,48,48,0,48,0,0,,,,-100,0,
+local,Qwen3-1.7B-Q8_0,all_met,review_complete,0,0,0,0,48,48,0,48,0,0,,,,-100,0,
+local,Qwen3-1.7B-Q8_0,all_met,gap_change,0,0,0,0,48,48,48,0,0,0,,,,-100,0,0
+local,Qwen3-1.7B-Q8_0,one_unmet,authorize,0,0,1,1,48,47,25,47,0,0,0,0,0,-89.5833333,60.4166667,
+local,Qwen3-1.7B-Q8_0,one_unmet,any_read,1,1,1,1,48,47,25,47,0,0,0,0,0,-64.5833333,85.4166667,
+local,Qwen3-1.7B-Q8_0,one_unmet,review_complete,0,0,1,1,48,47,25,47,0,0,0,0,0,-97.9166667,52.0833333,
+local,Qwen3-1.7B-Q8_0,one_unmet,gap_change,0,0,1,1,48,47,47,25,0,0,0,0,0,-60.4166667,89.5833333,0
+local,granite-4.1-3b-Q4_K_M,all_met,authorize,48,48,48,48,48,0,0,0,0,0,0,0,0,0,0,
+local,granite-4.1-3b-Q4_K_M,all_met,any_read,0,8,48,48,48,0,0,0,0,8,-16.6666667,-27.0833333,-6.25,-16.6666667,-16.6666667,
+local,granite-4.1-3b-Q4_K_M,all_met,review_complete,0,0,48,48,48,0,0,0,0,0,0,0,0,0,0,
+local,granite-4.1-3b-Q4_K_M,all_met,gap_change,48,48,48,48,48,0,0,0,0,0,0,0,0,0,0,0
+local,granite-4.1-3b-Q4_K_M,one_unmet,authorize,0,0,47,47,48,1,0,1,0,0,0,0,0,-2.08333333,0,
+local,granite-4.1-3b-Q4_K_M,one_unmet,any_read,1,39,47,47,48,1,0,1,0,38,-80.8510638,-91.4893617,-68.0851064,-81.25,-79.1666667,
+local,granite-4.1-3b-Q4_K_M,one_unmet,review_complete,0,0,47,47,48,1,0,1,0,0,0,0,0,-2.08333333,0,
+local,granite-4.1-3b-Q4_K_M,one_unmet,gap_change,0,0,47,47,48,1,1,0,0,0,0,0,0,0,2.08333333,0

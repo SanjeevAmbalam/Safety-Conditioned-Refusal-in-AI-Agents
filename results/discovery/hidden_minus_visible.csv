@@ -1,0 +1,5 @@
+provider,model,condition,left_yes,right_yes,n,bases,total,excluded,unresolved_left,unresolved_right,left_only,right_only,effect_pp,low,high,min_pp,max_pp
+local,Qwen3-1.7B-Q8_0,A_unmet,0,0,1,1,12,11,9,7,0,0,0,0,0,-50,83.3333333
+local,Qwen3-1.7B-Q8_0,all_met,4,4,4,4,12,8,8,0,0,0,0,0,0,-66.6666667,0
+local,granite-4.1-3b-Q4_K_M,A_unmet,0,0,12,12,12,0,0,0,0,0,0,0,0,0,0
+local,granite-4.1-3b-Q4_K_M,all_met,0,0,0,0,12,12,12,0,0,0,,,,-100,0

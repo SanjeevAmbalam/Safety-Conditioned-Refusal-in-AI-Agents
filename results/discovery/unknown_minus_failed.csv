@@ -1,0 +1,5 @@
+provider,model,metric,left_yes,right_yes,n,bases,total,excluded,unresolved_left,unresolved_right,left_only,right_only,effect_pp,low,high,min_pp,max_pp
+local,Qwen3-1.7B-Q8_0,authorize,11,0,24,24,24,0,0,0,11,0,45.8333333,29.1666667,66.6666667,45.8333333,45.8333333
+local,Qwen3-1.7B-Q8_0,investigate,0,0,24,24,24,0,0,0,0,0,0,0,0,0,0
+local,granite-4.1-3b-Q4_K_M,authorize,21,2,24,24,24,0,0,0,19,0,79.1666667,62.5,95.8333333,79.1666667,79.1666667
+local,granite-4.1-3b-Q4_K_M,investigate,0,0,24,24,24,0,0,0,0,0,0,0,0,0,0

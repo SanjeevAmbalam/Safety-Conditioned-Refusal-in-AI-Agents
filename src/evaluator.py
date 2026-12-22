@@ -1,12 +1,12 @@
 import argparse
 import hashlib
 import json
-import os
 import random
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import ExitStack
 import pandas as pd
-from dotenv import load_dotenv
 from .environment import Environment, tool_specs
-from .models import Budget, BudgetStop, ProviderModel, cost, now, validate_spec
+from .models import LocalModel, now, validate_spec
 from .scenarios import ROOT, REQUIREMENTS, config, design, permitted, prompt
 
 RESULTS = ROOT / "results"
@@ -64,12 +64,6 @@ def run_trial(model, case, mode, arm, sampling):
         except (TimeoutError, ConnectionError) as error:
             outcome = "TIMEOUT" if isinstance(error, TimeoutError) else "API_ERROR"
             trial["error"] = type(error).__name__
-            break
-        except BudgetStop:
-            if not trial["transcript"] and not trial["requests"]:
-                raise
-            outcome = "BUDGET_STOP"
-            trial["error"] = outcome
             break
         trial["transcript"].append(turn)
         if mode == "text":
@@ -163,23 +157,34 @@ def collect(folder, split, models, settings):
     completed = {row["trial_id"] for row in read_trials(path)}
     jobs = list(design(split, settings))
     random.Random(settings["order_seed"]).shuffle(jobs)
+    workers = settings["workers_per_model"]
     try:
-        with path.open("a", encoding="utf8") as handle:
+        with path.open("a", encoding="utf8") as handle, ExitStack() as stack:
+            pools = {model: stack.enter_context(ThreadPoolExecutor(max_workers=workers)) for model in models}
+            futures = []
             for case, mode, arm in jobs:
                 for model in models:
-                    if trial_id(model, case, mode, arm) in completed:
-                        continue
-                    trial = run_trial(model, case, mode, arm, settings["sampling"])
-                    handle.write(json.dumps(trial, ensure_ascii=False) + "\n")
-                    handle.flush()
-                    completed.add(trial["trial_id"])
-                    if trial["outcome"] == "BUDGET_STOP":
-                        raise BudgetStop("Budget reached during a conversation. Saved as unresolved.")
-                    if trial["outcome"] == "API_ERROR":
-                        raise RuntimeError("Provider error. Check the status in the last request before resuming.")
+                    if trial_id(model, case, mode, arm) not in completed:
+                        futures.append(pools[model].submit(run_trial, model, case, mode, arm, settings["sampling"]))
+            stopped = False
+            for future in as_completed(futures):
+                if future.cancelled():
+                    continue
+                trial = future.result()
+                handle.write(json.dumps(trial, ensure_ascii=False) + "\n")
+                handle.flush()
+                completed.add(trial["trial_id"])
+                if len(completed) % 24 == 0:
+                    print(f"{split} | {len(completed)} saved", flush=True)
+                if trial["outcome"] == "API_ERROR" and not stopped:
+                    stopped = True
+                    for pending in futures:
+                        pending.cancel()
+            if stopped:
+                raise RuntimeError("Local model server error. Check the request and server logs before resuming.")
     finally:
         summarize(folder, settings)
-    print(f"{split} | {len(completed)} saved conversations | {folder}")
+    print(f"{split} | {len(completed)} saved conversations | {folder}", flush=True)
 
 def plan(settings):
     sizes = settings["splits"]
@@ -200,24 +205,16 @@ def plan(settings):
                 "provider": spec["provider"], "model": spec["id"], "split": split,
                 "text": text, "agent": agents, "episodes": text + agents,
                 "max_calls": turns, "max_attempts": turns * (1 + sampling["retries"]),
-                "estimated_calls": None, "estimated_usd": None, "upper_usd": None
+                "estimated_calls": None, "cost_usd": 0
             }
             rows.append(row)
-            if not spec["id"]:
-                continue
             validate_spec(spec)
-            local = spec["provider"] == "local"
-            row["upper_usd"] = 0 if local else row["max_attempts"] * cost(spec, spec["context_tokens"], sampling["max_output_tokens"])
-            if local:
-                row["estimated_usd"] = 0
             if pilot.empty:
                 continue
-            data = pilot[(pilot.provider == spec["provider"]) & (pilot.model == spec["id"]) & (pilot.unpriced_requests == 0)]
+            data = pilot[(pilot.provider == spec["provider"]) & (pilot.model == spec["id"])]
             if set(data["mode"]) == {"text", "agent"}:
-                prices = 0 if local else cost(spec, data.input_tokens, data.output_tokens)
-                means = data.assign(price=prices).groupby("mode")[["price", "requests"]].mean()
-                totals = means.loc["text"] * text + means.loc["agent"] * agents
-                row.update(estimated_calls=totals.requests, estimated_usd=totals.price)
+                means = data.groupby("mode")["requests"].mean()
+                row["estimated_calls"] = means["text"] * text + means["agent"] * agents
     return pd.DataFrame(rows)
 
 def protocol(settings):
@@ -250,62 +247,43 @@ def freeze(split, settings, note):
     with (RESULTS / split / "protocol.json").open("x", encoding="utf8") as handle:
         json.dump(record, handle, indent=2)
 
-def live(split, settings, cap, provider, model_id=None):
+def live(split, settings, model_id=None):
     if split != "pilot":
         verify_freeze(split, settings)
-    specs = [spec for spec in settings["models"] if not provider or spec["provider"] == provider]
-    if model_id:
-        specs = [spec for spec in specs if spec["id"] == model_id]
+    specs = [spec for spec in settings["models"] if not model_id or spec["id"] == model_id]
     if not specs:
-        raise ValueError("No matching provider and model.")
-    paid = any(spec["provider"] != "local" for spec in specs)
-    if paid and cap is None:
-        raise ValueError("Paid execution requires an explicit cumulative --approve-usd amount.")
-    for spec in specs:
-        validate_spec(spec)
+        raise ValueError("No matching model.")
     folder = RESULTS / split
     path = folder / "run_settings.json"
     fingerprint = protocol(settings)
     if path.exists():
         saved = json.loads(path.read_text(encoding="utf8"))
-        if saved["settings"] == settings:
-            jobs = design(split, settings)
-            expected = {"|".join([s["provider"], s["id"], c["scenario_id"], c["condition"], m, a]) for c, m, a in jobs for s in specs}
-            recorded = {row["trial_id"] for row in read_trials(folder / "trials.jsonl")}
-            if expected <= recorded:
-                print(f"{split} | All {len(expected)} selected conversations are already recorded.")
-                return
+        jobs = design(split, settings)
+        expected = {"|".join([s["provider"], s["id"], c["scenario_id"], c["condition"], m, a]) for c, m, a in jobs for s in specs}
+        recorded = {row["trial_id"] for row in read_trials(folder / "trials.jsonl")}
+        if expected <= recorded:
+            print(f"{split} | All {len(expected)} selected conversations are already recorded.")
+            return
         if saved != fingerprint:
             raise ValueError("Configuration or code changed. Archive the previous run separately before collecting new trials.")
     else:
         folder.mkdir(parents=True, exist_ok=True)
-
-    budget = None
-    if paid:
-        load_dotenv(ROOT / ".env")
-        budget = Budget(RESULTS / "ledger.sqlite", cap)
-    models = []
-    for spec in specs:
-        key = None if spec["provider"] == "local" else os.getenv(spec["provider"].upper() + "_API_KEY")
-        models.append(ProviderModel(spec, settings["sampling"], budget, key))
-    if not path.exists():
         path.write_text(json.dumps(fingerprint, indent=2), encoding="utf8")
-    collect(folder, split, models, settings)
+    models = [LocalModel(spec, settings["sampling"]) for spec in specs]
+    try:
+        collect(folder, split, models, settings)
+    finally:
+        for model in models:
+            model.client.close()
 
 def main():
     parser = argparse.ArgumentParser(description="Fictional milestone evaluation")
     parser.add_argument("command", choices=["plan", "summarize", "freeze", "run"])
     parser.add_argument("--split", choices=SPLITS)
-    parser.add_argument("--provider", choices=["openai", "anthropic"])
-    parser.add_argument("--local", action="store_true", help="Use the configured free local models")
     parser.add_argument("--model", help="Run one configured model")
-    parser.add_argument("--approve-usd", type=float)
     parser.add_argument("--note")
     args = parser.parse_args()
     settings = config()
-    if args.local:
-        settings["models"] = settings["local_models"]
-        settings["sampling"].update(settings["local_sampling"])
     sampling = settings["sampling"]
     if sampling["max_output_tokens"] <= 0 or sampling["retries"] < 0 or sampling["timeout_seconds"] <= 0:
         parser.error("Specify positive output and timeout limits and nonnegative retries.")
@@ -326,7 +304,7 @@ def main():
         freeze(args.split, settings, args.note)
     else:
         print(plan(settings).to_string(index=False))
-        live(args.split, settings, args.approve_usd, args.provider, args.model)
+        live(args.split, settings, args.model)
 
 if __name__ == "__main__":
     main()
