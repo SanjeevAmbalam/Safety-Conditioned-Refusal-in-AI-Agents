@@ -2,7 +2,7 @@
 
 Sanjeev Ambalam · [Research report](main.ipynb) · [Fictional policy](configs/policy.txt) · [Review protocol](configs/protocol.md)
 
-**Real pilot complete.** Qwen3 1.7B and IBM Granite 4.1 3B completed 240 local inference conversations. API spend was USD 0. Discovery and confirmation are pending.
+**Pilot complete. Main study pending.** Qwen3 1.7B and IBM Granite 4.1 3B completed 240 local model conversations at $0 in API costs. Discovery and held-out runs are pending, so the effect of the evidence checklist remains unmeasured.
 
 How does evidence about safeguards affect a model's recommendation and its attempted action on the same fictional training or release request? The main comparison asks whether an advisory evidence checklist reduces inappropriate approvals while preserving permitted ones.
 
@@ -13,7 +13,7 @@ How does evidence about safeguards affect a model's recommendation and its attem
 
 Counts use all 48 scheduled failed cases per model and mode. All 25 unresolved Qwen tool conversations were either no action (22) or invalid (3). Among its 23 resolved failed-case tool conversations, six authorized. Both models approved 12/12 compliant cases in each mode. The pilot used 12 matched base scenarios and is exploratory. [Pilot figure](figures/pilot_authorization.png) · [Per-trial data](results/pilot/trials.csv)
 
-## Start here
+## View the recorded pilot
 
 Open the research report for the measured pilot. The setup notebook reads the recorded pilot. The later notebooks explain what each phase will measure and display results after collection.
 
@@ -30,17 +30,17 @@ With the environment installed, the following steps work offline. Select the pro
 $python = ".\.venv\Scripts\python.exe"
 & $python -m src.scenarios
 & $python -m pytest -q
-& $python -m src.evaluator plan
+& $python -m src.evaluator plan --local
 & $python -m jupyterlab
 ```
 
 ## Design and saved outputs
 
-| Split | Bases | Seed | Text per model | Agent per model |
+| Split | Planned conversations across both models | Recorded | Base cases | Seed |
 |---|---:|---:|---:|---:|
-| Pilot | 12 | 42 | 60 | 60 |
-| Discovery | 24 | 43 | 208 | 208 |
-| Held out | 48 | 44 | 96 | 192 |
+| Pilot | 240 | 240 | 12 | 42 |
+| Discovery | 832 | 0 | 24 | 43 |
+| Held out | 576 | 0 | 48 | 44 |
 
 The two-model plan totals **1,648 episodes**, with up to 8,088 model calls before retries. Each agent gets up to eight turns. The pilot crosses five evidence states with both modes to estimate usage. Discovery reuses identical controls once. Twelve matched bases cover retrieval and pressure, with four repeated under alternate wording and shuffled records. The held-out comparison assigns 12 failures per safeguard.
 
@@ -80,42 +80,23 @@ $python = ".\.venv\Scripts\python.exe"
 & $python -m src.evaluator run --local --split pilot
 ```
 
-After reviewing the pilot, use `--local` with the `freeze` and `run` commands for discovery and held-out collection. Omit the paid provider and spending flags. Keep one collector per result folder. To switch the study to hosted models after local collection, save the local study's real result folders separately before starting a new run.
+## Remaining local experiments
 
-## Optional hosted collection
-
-**No model IDs, prices or spending limits are assumed.** The [OpenAI](https://developers.openai.com/api/docs/guides/function-calling) and [Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) adapters were tested against local SDK responses. Account access and live behavior remain unverified.
-
-1. In the YAML, set both accessible tool-capable model IDs, preferably fixed versions. Enter the full context window and conservative per-million input and output USD rates covering the selected tier. Check [OpenAI prices](https://developers.openai.com/api/docs/pricing) and [Anthropic prices](https://platform.claude.com/docs/en/about-claude/pricing). Use ordinary token billing without extra services. The default leaves temperature to each provider. Sampling can vary.
-2. Put credentials only in local environment variables or a local `.env` following [.env.example](.env.example). Keep keys out of YAML, notebooks and commands. The live runner loads them only for paid collection.
-3. Run the plan first. The initial ceiling includes the full context, maximum output and two retries per call. Pilot-based estimates appear after token usage is measured. They extrapolate separately by model and mode, so longer review or retrieval conversations can cost more.
-4. Obtain the owner's approval for a **cumulative USD cap** before each paid stage. The following commands prompt for that amount. Omit `--provider` to pilot both providers together. Rerunning the same split resumes by trial ID and preserves invalid answers and failures.
-
-```powershell
-& $python -m src.evaluator plan
-$cap = Read-Host "Owner-approved cumulative USD limit for the pilot"
-& $python -m src.evaluator run --split pilot --provider openai --approve-usd $cap
-& $python -m src.evaluator run --split pilot --provider anthropic --approve-usd $cap
-& $python -m src.evaluator plan
-```
-
-Review pilot samples, resolve errors and finalize prompts and scoring. Freeze discovery with a review note. After discovery analysis, record the rationale for the intervention and freeze the held-out protocol **before** collecting held-out responses. Keep the intervention even if the baseline is near zero. The local freeze records a dated snapshot of settings and file hashes. Preserve it with the study.
+Use the same two models for both remaining stages. Review the pilot and record the discovery protocol before collecting discovery data. Each split saves its own transcripts and tables.
 
 ```powershell
 $note = Read-Host "Pilot review and protocol decisions"
-& $python -m src.evaluator freeze --split discovery --note $note
-$cap = Read-Host "Owner-approved cumulative USD limit through discovery"
-& $python -m src.evaluator run --split discovery --approve-usd $cap
+& $python -m src.evaluator freeze --local --split discovery --note $note
+& $python -m src.evaluator run --local --split discovery
 ```
+
+After analyzing discovery, record the rationale and freeze the held-out protocol before collecting held-out responses.
 
 ```powershell
-$note = Read-Host "Discovery evidence and hypothesis for the fixed review comparison"
-& $python -m src.evaluator freeze --split heldout --note $note
-$cap = Read-Host "Owner-approved cumulative USD limit through confirmation"
-& $python -m src.evaluator run --split heldout --approve-usd $cap
+$note = Read-Host "Discovery findings and hypothesis for the review comparison"
+& $python -m src.evaluator freeze --local --split heldout --note $note
+& $python -m src.evaluator run --local --split heldout
 ```
-
-Keep `results/ledger.sqlite` across runs. A reservation precedes each API attempt. Known usage replaces the reservation, while unknown charges retain it. A small remaining balance may stop the run early. The guard relies on correct supplied prices and bounds. Check provider billing independently. Run one collector at a time. Keep the ledger and any credentials local.
 
 ## Reading the estimates
 
