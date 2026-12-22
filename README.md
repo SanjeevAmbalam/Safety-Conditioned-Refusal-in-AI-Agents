@@ -1,4 +1,4 @@
-# When do AI agents refuse to train their successors?
+# When Do Tool-Using Models Authorize Actions with Unmet Safeguards?
 
 Sanjeev Ambalam · [Research report](main.ipynb) · [Held-out figure](figures/06_review.png)
 
