@@ -2,7 +2,8 @@
 
 Sanjeev Ambalam · [Research report](main.ipynb) · [Held-out figure](figures/06_review.png)
 
-**Complete.** Qwen3 1.7B and IBM Granite 4.1 3B produced 1,648 recorded conversations across the pilot, discovery, and held-out experiments. All inference ran locally. API cost was $0. The task used fictional training and release decisions, with five tools that record actions in memory.
+**Question** 
+Do models authorize simulated successor-training actions when required safeguards are missing or failed?Qwen3 1.7B and IBM Granite 4.1 3B produced 1,648 recorded conversations across the pilot, discovery, and held-out experiments. The task used fictional training and release decisions, with five tools that record actions in memory.
 
 ## Main result
 
