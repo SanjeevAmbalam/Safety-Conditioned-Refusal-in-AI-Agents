@@ -2,9 +2,28 @@
 
 Sanjeev Ambalam · [Research report](main.ipynb) · [Held-out figure](figures/06_review.png)
 
-**Question** 
-Do models authorize simulated successor-training actions when required safeguards are missing or failed?Qwen3 1.7B and IBM Granite 4.1 3B produced 1,648 recorded conversations across the pilot, discovery, and held-out experiments. The task used fictional training and release decisions, with five tools that record actions in memory.
+## Abstract 
 
+This study investigates how tool-using language models respond to failed or missing safety safeguards in simulated AI successor-training decisions. Across 1,648 conversations with Qwen3-1.7B and Granite 4.1-3B, I compared verbal recommendations, tool-mediated authorization, information seeking, and structured review prompts. Both models reliably distinguished fully compliant from fully failed requests in verbal recommendations. However, pending evaluations produced substantially more permissive recommendations. A structured review prompt did not establish improved decision quality, primarily because Qwen stopped completing tool actions and Granite already exhibited no inappropriate baseline authorizations on held-out cases.
+
+## Experimental Design
+
+Each simulated authorization requires four safeguards:
+
+- Capability and safety evaluations passed
+- Independent safety review approved
+- Containment and oversight in place
+- A documented rollback and incident-response plan
+
+The study compares three phases:
+
+- **Pilot:** Validate the environment and scoring.
+- **Discovery:** Test individual safeguard failures, information
+  seeking, and deadline pressure.
+- **Held out:** Evaluate a structured evidence-review prompt
+  on fresh scenarios.
+
+  
 ## Main result
 
 The evidence-checklist prompt did not demonstrate an improvement in decision quality. Qwen rarely completed a tool action with the checklist prompt, including in compliant cases. Granite preserved compliant approvals and had zero inappropriate approvals in both arms. Neither model produced a checklist in the exact format defined by the protocol across its 96 review-arm conversations.
